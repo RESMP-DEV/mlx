@@ -256,5 +256,13 @@
 instantiate_quantized_types(float)
 instantiate_quantized_types(bfloat16_t)
 instantiate_quantized_types(float16_t)
+instantiate_quantized_wide_wrap(mxfp4, qmv_wide, bfloat16_t, 2, 8, 32, 4)
+instantiate_quantized_wide_wrap(mxfp4, qmv_wide, bfloat16_t, 3, 8, 32, 4)
+instantiate_quantized_wide_wrap(mxfp4, qmv_wide, bfloat16_t, 4, 8, 32, 4)
+instantiate_quantized_wide_wrap(mxfp4, qmv_wide, bfloat16_t, 5, 8, 32, 4)
+instantiate_quantized_wide_wrap(mxfp4, qmv_wide, bfloat16_t, 2, 32, 32, 4)
+instantiate_quantized_wide_wrap(mxfp4, qmv_wide, bfloat16_t, 3, 32, 32, 4)
+instantiate_quantized_wide_wrap(mxfp4, qmv_wide, bfloat16_t, 4, 32, 32, 4)
+instantiate_quantized_wide_wrap(mxfp4, qmv_wide, bfloat16_t, 5, 32, 32, 4)
 instantiate_quantized_qmm_hgs(bfloat16_t)
     // clang-format on
