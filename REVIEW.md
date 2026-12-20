@@ -15,6 +15,16 @@
 - A change that may impact performance without benchmark results for both the main branch and the pull request, including scripts and reproduction steps.
 - A change that prepares an upstream patch, upstream pull request body, or contribution draft against `ml-explore/mlx`.
 
+- A change that adds or edits a model reference (a Hub id or a local path) without a pinned commit SHA (`ORG/NAME@<40 hex>`) or, for a local path, an artifact attested with `model-hash attest`; an unpinned name resolves to whatever the branch holds today.
+
+```openrabbit
+rules:
+  - id: model-ref-needs-commit-sha
+    paths: ["**/*.py", "**/*.sh", "**/*.yaml", "**/*.yml", "**/*.toml", "**/*.json"]
+    forbid: '(?i)^\s*(export\s+)?(model|model_id|model_path|model_name|model_dir|model_repo|base_model|repo_id|hf_repo)\s*[:=]\s*["'']?[A-Za-z0-9][A-Za-z0-9_.-]*/[A-Za-z0-9][A-Za-z0-9_.-]*["'']?\s*(#.*)?$'
+    severity: medium
+    message: a model reference without a pinned commit SHA (ORG/NAME@<40-hex>) resolves to whatever the branch holds today
+```
 ## Accepted
 
 - The no-upstream policy is deliberate: work is pushed to `origin` (`RESMP-DEV/mlx`), upstream and vendor remotes stay fetch-only, and upstream review comments are never answered.
