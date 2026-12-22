@@ -14,6 +14,8 @@
 #include "mlx/primitives.h"
 #include "mlx/utils.h"
 
+#include <cstdlib>
+
 namespace mlx::core {
 
 namespace {
@@ -549,6 +551,21 @@ inline bool use_qmv_wide(const std::string& mode, metal::Device& d) {
 
 // Dispatches qmv_wide (fp modes -> fp_qmv_wide, affine -> affine_qmv_wide):
 // vecs_per_tg input vectors streamed and reused per weight group.
+int mxfp4_qmv_wide_k_lanes(const std::string& type_string) {
+  if (type_string != "bfloat16_t") {
+    return 16;
+  }
+  const char* override = std::getenv("MLX_MXFP4_QMV_WIDE_KL");
+  if (override == nullptr) {
+    return 16;
+  }
+  const std::string value(override);
+  if (value == "8" || value == "32") {
+    return std::stoi(value);
+  }
+  return 16;
+}
+
 void qmv_wide(
     const array& x,
     const array& w,
@@ -572,7 +589,11 @@ void qmv_wide(
   // k_lanes: lanes reducing K per output row (32/k_lanes rows per simdgroup).
   // The affine subchunk decode has enough ALU per weight load to favor more
   // rows per simdgroup (kl8); the fp modes' vectorized dot is balanced at 16.
+  std::string type_string = get_type_string(x.dtype());
   int k_lanes = mode == "affine" ? 8 : 16;
+  if (mode == "mxfp4") {
+    k_lanes = mxfp4_qmv_wide_k_lanes(type_string);
+  }
   constexpr int num_simdgroups = 2;
   int B = out.size() / M / N;
   bool batched = B > 1;
@@ -587,7 +608,6 @@ void qmv_wide(
 
   std::string kname;
   kname.reserve(64);
-  std::string type_string = get_type_string(x.dtype());
   concatenate(
       kname,
       mode + "_qmv_wide_",
